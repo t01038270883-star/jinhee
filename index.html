@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRESERVED — Slow Food Branding</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --olive:      #7a9e2a;
+  --olive-d:    #4a6010;
+  --olive-l:    #aed050;
+  --amber:      #c8943a;
+  --dark:       #1a1c12;
+  --muted:      #888878;
+  --glass:      rgba(255,255,255,0.91);
+  --mono: 'Space Mono', monospace;
+  --sans: 'Pretendard', -apple-system, sans-serif;
+}
+html, body { width:100%; height:100%; overflow:hidden; font-family:var(--sans); cursor:none; }
+
+/* LIQUID BG */
+#bgCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:0; display:block; }
+
+/* CURSOR */
+#cur  { position:fixed; width:9px; height:9px; background:var(--olive-d); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); }
+#curR { position:fixed; width:32px; height:32px; border:1.5px solid var(--olive); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); opacity:.5; }
+
+/* SLIDES */
+.slides { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; }
+.slide  { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .6s ease; }
+.slide.active { opacity:1; pointer-events:all; }
+
+/* GLASS CARD */
+.card {
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,0.78);
+  border-radius: 22px;
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  box-shadow: 0 2px 0 rgba(255,255,255,.95) inset, 0 20px 80px rgba(50,70,10,.22), 0 2px 20px rgba(0,0,0,.07);
+  overflow: hidden;
+  width: 84vw; max-width: 1120px;
+  height: 80vh; max-height: 660px;
+  position: relative;
+}
+.slide.active .card { animation: cardIn .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes cardIn { from{opacity:0;transform:translateY(20px) scale(.975)} to{opacity:1;transform:none} }
+
+/* UTILITY */
+.label    { font-family:var(--mono); font-size:9.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); }
+.en-head  { font-family:var(--mono); font-weight:700; color:var(--dark); line-height:1.05; }
+.ko-sub   { font-family:var(--sans); font-weight:400; color:var(--muted); line-height:1.7; }
+.divider  { height:1px; background:linear-gradient(90deg,var(--olive-d),transparent); }
+
+/* ─────────────────────────────────
+   S1 COVER
+───────────────────────────────── */
+#s1 .card { display:grid; grid-template-rows:auto 1fr auto; }
+
+.s1-top {
+  display:grid; grid-template-columns:auto 1fr auto auto; gap:0 48px;
+  padding:26px 40px 20px; border-bottom:1px solid rgba(0,0,0,.06);
+  align-items:start;
+}
+.s1-top .label { margin-bottom:5px; }
+.s1-top p { font-family:var(--sans); font-size:12.5px; color:var(--dark); line-height:1.9; }
+.s1-top .ko-sub { font-size:12px; }
+
+.s1-hero {
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.wordmark {
+  font-family:var(--mono); font-weight:700;
+  font-size: clamp(68px,8.5vw,114px);
+  color: var(--olive-l);
+  -webkit-text-stroke: 2.5px var(--olive-d);
+  letter-spacing:-.02em; line-height:1;
+  text-shadow: 3px 5px 0 rgba(74,96,16,.22), 0 0 80px rgba(174,208,80,.15);
+  animation: wFloat 7s ease-in-out infinite alternate;
+  user-select:none;
+}
+@keyframes wFloat { 0%{transform:translateY(0)} 100%{transform:translateY(-8px)} }
+
+.ftag {
+  position:absolute;
+  font-family:var(--mono); font-size:11.5px; color:#333;
+  background:rgba(240,236,220,.85); border:1px solid rgba(0,0,0,.1);
+  border-radius:100px; padding:8px 20px;
+  backdrop-filter:blur(6px); letter-spacing:.02em;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);
+  animation:tagDrift 7s ease-in-out infinite alternate;
+}
+.ftag:nth-child(2){animation-delay:-2.5s;animation-duration:9s;}
+.ftag:nth-child(3){animation-delay:-5s;animation-duration:8s;}
+.ftag:nth-child(4){animation-delay:-1s;animation-duration:10s;}
+@keyframes tagDrift { 0%{transform:translateY(0) rotate(-.5deg)} 100%{transform:translateY(-9px) rotate(.5deg)} }
+
+.s1-bot {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:15px 40px; border-top:1px solid rgba(0,0,0,.06);
+}
+.s1-coords { font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.08em; }
+.s1-nav { display:flex; gap:6px; }
+.snav {
+  font-family:var(--mono); font-size:10.5px; padding:7px 17px;
+  border-radius:100px; border:1.5px solid #ccc;
+  background:transparent; color:#666; cursor:pointer;
+  transition:all .2s; letter-spacing:.02em;
+}
+.snav:hover,.snav.on { background:var(--dark); color:#fff; border-color:var(--dark); }
+.s1-clock { font-family:var(--mono); font-size:12px; color:#555; border:1px solid #ccc; border-radius:100px; padding:6px 14px; letter-spacing:.06em; }
+
+/* ─────────────────────────────────
+   S2 OVERVIEW DIAGRAM
+───────────────────────────────── */
+#s2 .card { display:flex; flex-direction:column; padding:38px 44px 32px; gap:0; }
+.s2-head .label { margin-bottom:8px; }
+.s2-head .en-head { font-size:clamp(22px,2.8vw,34px); margin-bottom:4px; }
+.s2-head .ko-sub  { font-size:13px; }
+.s2-divider { margin:14px 0 22px; }
+.s2-diagram { flex:1; min-height:0; }
+.s2-diagram svg { width:100%; height:100%; overflow:visible; }
+
+.nc   { fill:#fff; stroke:rgba(0,0,0,.1); stroke-width:1; filter:drop-shadow(0 4px 14px rgba(0,0,0,.08)); }
+.nc-m { fill:var(--dark); }
+.nc-a { fill:var(--olive-d); }
+.nc-b { fill:#5a3010; }
+.nt   { font-family:'Space Mono',monospace; font-weight:700; text-anchor:middle; }
+.nk   { font-family:'Pretendard',sans-serif; text-anchor:middle; }
+.conn { stroke:rgba(0,0,0,.12); stroke-width:1.2; stroke-dasharray:4 3; fill:none; }
+.conns{ stroke:rgba(0,0,0,.15); stroke-width:1.5; fill:none; marker-end:url(#arr); }
+.pill rect { rx:14; }
+
+/* ─────────────────────────────────
+   S3 TSUKEMONO
+───────────────────────────────── */
+#s3 .card { display:grid; grid-template-columns:42% 58%; }
+
+.s3-left {
+  background:var(--olive-d); padding:38px 36px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  position:relative; overflow:hidden;
+}
+.s3-left::before {
+  content:'漬物'; position:absolute; bottom:-24px; right:-12px;
+  font-family:var(--mono); font-size:160px; font-weight:700;
+  color:rgba(255,255,255,.04); line-height:1; pointer-events:none;
+}
+.s3l-label { font-family:var(--mono); font-size:9px; letter-spacing:.25em; text-transform:uppercase; color:rgba(255,255,255,.32); margin-bottom:14px; }
+.s3l-kanji { font-family:var(--mono); font-size:60px; font-weight:700; color:var(--amber); line-height:1; margin-bottom:8px; text-shadow:0 0 36px rgba(200,148,58,.35); }
+.s3l-en    { font-family:var(--mono); font-size:20px; font-weight:700; color:#fff; margin-bottom:3px; }
+.s3l-ko    { font-family:var(--sans); font-size:13px; color:rgba(255,255,255,.5); margin-bottom:18px; }
+.s3l-period{ font-family:var(--mono); font-size:10px; color:var(--amber); font-style:italic; margin-bottom:12px; }
+.s3l-desc  { font-family:var(--sans); font-size:12.5px; color:rgba(255,255,255,.6); line-height:1.75; }
+.s3l-foot  { font-family:var(--mono); font-size:9px; color:rgba(255,255,255,.18); letter-spacing:.15em; text-transform:uppercase; }
+
+.s3-right { padding:32px 38px; background:rgba(255,255,255,.96); display:flex; flex-direction:column; }
+.s3r-title { font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:24px; }
+
+.vdiagram { flex:1; display:flex; flex-direction:column; padding-left:38px; position:relative; }
+.vdiagram::before {
+  content:''; position:absolute; left:14px; top:18px; bottom:18px; width:1.5px;
+  background:linear-gradient(to bottom,var(--olive),var(--amber)); border-radius:2px;
+}
+.vnode { flex:1; display:flex; align-items:flex-start; gap:20px; padding:16px 0; position:relative; }
+.vnode::before {
+  content:''; position:absolute; left:-24px; top:26px;
+  width:11px; height:11px; border-radius:50%;
+  background:#fff; border:2.5px solid var(--olive-d);
+  box-shadow:0 0 0 4px rgba(74,96,16,.1);
+}
+.vnode.ume::before { border-color:var(--amber); box-shadow:0 0 0 4px rgba(200,148,58,.1); }
+.vnode+.vnode { border-top:1px solid rgba(0,0,0,.05); }
+
+.vn-en    { font-family:var(--mono); font-size:16px; font-weight:700; color:var(--dark); margin-bottom:2px; }
+.vn-ko    { font-family:var(--sans); font-size:11.5px; color:var(--muted); margin-bottom:9px; }
+.vn-story { font-family:var(--sans); font-size:12px; color:#555; line-height:1.7; font-style:italic; margin-bottom:10px; }
+.vn-meta  { display:flex; flex-direction:column; gap:4px; }
+.mrow     { font-family:var(--sans); font-size:11px; color:#777; display:flex; gap:8px; align-items:baseline; }
+.mk       { font-family:var(--mono); font-size:8.5px; text-transform:uppercase; letter-spacing:.14em; color:var(--olive); min-width:34px; }
+.vnode.ume .mk { color:var(--amber); }
+
+/* ─────────────────────────────────
+   S4 PICKLE
+───────────────────────────────── */
+#s4 .card { display:flex; flex-direction:column; padding:36px 44px 34px; gap:0; }
+.s4-head .label   { margin-bottom:7px; }
+.s4-head .en-head { font-size:clamp(22px,2.8vw,34px); margin-bottom:4px; }
+.s4-head .ko-sub  { font-size:13px; }
+
+.timeline {
+  display:flex; align-items:flex-start; gap:0;
+  margin:18px 0 0; position:relative; padding-top:12px;
+}
+.timeline::before {
+  content:''; position:absolute; left:0; right:0; top:17px;
+  height:1px; background:linear-gradient(90deg,var(--amber),var(--olive));
+}
+.tl-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; position:relative; z-index:1; }
+.tl-dot  { width:9px; height:9px; border-radius:50%; background:var(--amber); border:2px solid #fff; box-shadow:0 0 0 3px rgba(200,148,58,.2); }
+.tl-year { font-family:var(--mono); font-size:9px; font-weight:700; color:var(--amber); letter-spacing:.06em; }
+.tl-ev   { font-family:var(--sans); font-size:10.5px; color:#555; text-align:center; line-height:1.5; }
+
+.s4-divider { margin:18px 0 20px; }
+.pickle-grid { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:18px; min-height:0; }
+
+.pcard {
+  border-radius:14px; padding:24px 26px; border:1px solid rgba(0,0,0,.07);
+  background:rgba(0,0,0,.025); display:flex; flex-direction:column;
+  transition:transform .25s,box-shadow .25s; position:relative; overflow:hidden;
+}
+.pcard:hover { transform:translateY(-3px); box-shadow:0 8px 28px rgba(0,0,0,.08); }
+.pcard::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.pcard.cuc::before { background:var(--olive); }
+.pcard.wal::before { background:var(--amber); }
+.pcard-bg { position:absolute; right:14px; bottom:-8px; font-family:var(--mono); font-size:88px; font-weight:700; color:rgba(0,0,0,.025); line-height:1; pointer-events:none; }
+
+.pc-en     { font-family:var(--mono); font-size:17px; font-weight:700; color:var(--dark); margin-bottom:2px; }
+.pc-ko     { font-family:var(--sans); font-size:12px; color:var(--muted); margin-bottom:8px; }
+.pc-origin { font-family:var(--mono); font-size:10px; letter-spacing:.07em; font-weight:700; margin-bottom:10px; }
+.pcard.cuc .pc-origin { color:var(--olive-d); }
+.pcard.wal .pc-origin { color:var(--amber); }
+.pc-story  { font-family:var(--sans); font-size:12px; color:#555; line-height:1.7; font-style:italic; flex:1; }
+.pc-meta   { margin-top:12px; border-top:1px solid rgba(0,0,0,.06); padding-top:10px; display:flex; flex-direction:column; gap:4px; }
+.pc-mrow   { font-family:var(--sans); font-size:11px; color:#888; display:flex; gap:8px; }
+.pc-mk     { font-family:var(--mono); font-size:8.5px; text-transform:uppercase; letter-spacing:.13em; min-width:34px; }
+.pcard.cuc .pc-mk { color:var(--olive); }
+.pcard.wal .pc-mk { color:var(--amber); }
+
+/* ─────────────────────────────────
+   S5 DIRECTION (dark card)
+───────────────────────────────── */
+#s5 .card {
+  background:rgba(22,26,12,.93); border-color:rgba(138,174,58,.15);
+  display:flex; flex-direction:column; padding:40px 48px 40px; gap:0;
+}
+#s5 .label    { color:var(--olive); }
+#s5 .en-head  { color:#f0ede6; font-size:clamp(22px,2.6vw,34px); }
+#s5 .ko-sub   { color:rgba(255,255,255,.35); font-size:13px; }
+#s5 .divider  { background:linear-gradient(90deg,var(--olive-d),transparent); margin:14px 0 24px; }
+
+.dir-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; flex:1; }
+.dcard {
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07);
+  border-radius:14px; padding:24px 20px; display:flex; flex-direction:column;
+  transition:background .3s,transform .3s; position:relative; overflow:hidden;
+}
+.dcard:hover { background:rgba(255,255,255,.09); transform:translateY(-4px); }
+.dcard::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2.5px; background:var(--olive); }
+.d-icon  { font-size:24px; margin-bottom:14px; }
+.d-label { font-family:var(--mono); font-size:9.5px; font-weight:700; color:var(--amber); letter-spacing:.2em; text-transform:uppercase; margin-bottom:8px; }
+.d-en    { font-family:var(--sans); font-size:12px; color:rgba(255,255,255,.5); line-height:1.7; flex:1; }
+.d-ko    { font-family:var(--sans); font-size:11px; color:rgba(255,255,255,.28); margin-top:10px; border-top:1px solid rgba(255,255,255,.06); padding-top:8px; line-height:1.6; font-style:italic; }
+
+/* NAV */
+.nav-bar { position:fixed; bottom:26px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:200; background:rgba(255,255,255,.78); border:1px solid rgba(255,255,255,.6); border-radius:100px; padding:8px 16px; backdrop-filter:blur(12px); }
+.ndot { width:6px; height:6px; border-radius:3px; background:rgba(0,0,0,.18); border:none; cursor:pointer; transition:all .3s; }
+.ndot.on { width:22px; background:var(--olive-d); }
+.snum { position:fixed; right:32px; bottom:32px; font-family:var(--mono); font-size:10px; color:rgba(255,255,255,.45); z-index:200; letter-spacing:.12em; }
+.khint{ position:fixed; left:32px; bottom:32px; font-family:var(--mono); font-size:9.5px; color:rgba(255,255,255,.3); z-index:200; letter-spacing:.05em; }
+::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div id="cur"></div><div id="curR"></div>
+
+<div class="slides">
+
+<!-- ══ S1 COVER ══ -->
+<div class="slide active" id="s1">
+<div class="card">
+  <div class="s1-top">
+    <div>
+      <div class="label">Topic</div>
+      <p>Tsukemono<br>Pickle</p>
+    </div>
+    <div></div>
+    <div>
+      <div class="label">About</div>
+      <p class="ko-sub">Slow Food Branding<br>패키지 수업 프로젝트<br>대주제 — 절임</p>
+    </div>
+    <div>
+      <div class="label">Keywords</div>
+      <p class="ko-sub">Time · Place<br>Maker · Tool<br>병 + 상자 패키지</p>
+    </div>
+  </div>
+  <div class="s1-hero">
+    <div class="wordmark">Preserved</div>
+    <div class="ftag" style="top:20%;left:4%;">쯔케모노</div>
+    <div class="ftag" style="top:14%;right:6%;">Pickle</div>
+    <div class="ftag" style="bottom:22%;right:8%;">BC 2030</div>
+    <div class="ftag" style="bottom:16%;left:4%;">710 AD</div>
+  </div>
+  <div class="s1-bot">
+    <div class="s1-coords">35.6762°N&nbsp;&nbsp;139.6503°E</div>
+    <div class="s1-nav">
+      <button class="snav on"  onclick="go(0)">Cover</button>
+      <button class="snav"     onclick="go(1)">Overview</button>
+      <button class="snav"     onclick="go(2)">Tsukemono</button>
+      <button class="snav"     onclick="go(3)">Pickle</button>
+      <button class="snav"     onclick="go(4)">Direction</button>
+    </div>
+    <div class="s1-clock" id="clk">00:00</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ S2 OVERVIEW DIAGRAM ══ -->
+<div class="slide" id="s2">
+<div class="card">
+  <div class="s2-head">
+    <div class="label">대주제 · Slow Food</div>
+    <div class="en-head" style="font-size:clamp(22px,2.8vw,34px);margin-top:8px;">Pickling &amp; Preserving</div>
+    <div class="ko-sub" style="font-size:13px;margin-top:4px;">절임 — 시간과 소금이 만드는 맛</div>
+  </div>
+  <div class="divider s2-divider" style="margin:14px 0 20px;"></div>
+  <div class="s2-diagram" style="flex:1;min-height:0;">
+    <svg viewBox="0 0 920 310" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;overflow:visible;">
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3z" fill="rgba(0,0,0,.22)"/>
+        </marker>
+      </defs>
+
+      <!-- lines from main -->
+      <line class="conn" x1="196" y1="155" x2="272" y2="105"/>
+      <line class="conn" x1="196" y1="155" x2="272" y2="205"/>
+
+      <!-- lines to subs A -->
+      <line class="conn" x1="376" y1="90" x2="456" y2="58"/>
+      <line class="conn" x1="376" y1="90" x2="456" y2="118"/>
+      <!-- lines to subs B -->
+      <line class="conn" x1="376" y1="220" x2="456" y2="192"/>
+      <line class="conn" x1="376" y1="220" x2="456" y2="252"/>
+
+      <!-- arrows A/B → center -->
+      <line class="conns" x1="412" y1="105" x2="500" y2="155"/>
+      <line class="conns" x1="412" y1="205" x2="500" y2="155"/>
+
+      <!-- pill lines -->
+      <line class="conn" x1="528" y1="130" x2="620" y2="100"/>
+      <line class="conn" x1="528" y1="148" x2="620" y2="148"/>
+      <line class="conn" x1="528" y1="162" x2="620" y2="178"/>
+      <line class="conn" x1="528" y1="180" x2="620" y2="218"/>
+
+      <!-- arrow to package -->
+      <line class="conns" x1="762" y1="155" x2="828" y2="155"/>
+
+      <!-- MAIN node -->
+      <circle cx="152" cy="155" r="54" class="nc nc-m"/>
+      <text x="152" y="150" class="nt" font-size="12" fill="#fff">Preserved</text>
+      <text x="152" y="167" class="nk" font-size="10" fill="rgba(255,255,255,.6)">절임</text>
+
+      <!-- Sub A -->
+      <circle cx="330" cy="90" r="40" class="nc nc-a"/>
+      <text x="330" y="85" class="nt" font-size="11" fill="#fff">Tsukemono</text>
+      <text x="330" y="101" class="nk" font-size="9.5" fill="rgba(255,255,255,.6)">쯔케모노</text>
+
+      <!-- Sub A children -->
+      <circle cx="490" cy="55" r="28" class="nc" style="filter:drop-shadow(0 3px 10px rgba(0,0,0,.07))"/>
+      <text x="490" y="50" class="nt" font-size="10" fill="#333">Nukazuke</text>
+      <text x="490" y="65" class="nk" font-size="9" fill="#888">누카즈케</text>
+
+      <circle cx="490" cy="122" r="28" class="nc" style="filter:drop-shadow(0 3px 10px rgba(0,0,0,.07))"/>
+      <text x="490" y="117" class="nt" font-size="10" fill="#333">Umeboshi</text>
+      <text x="490" y="132" class="nk" font-size="9" fill="#888">우메보시</text>
+
+      <!-- Sub B -->
+      <circle cx="330" cy="220" r="40" class="nc nc-b"/>
+      <text x="330" y="215" class="nt" font-size="12" fill="#fff">Pickle</text>
+      <text x="330" y="232" class="nk" font-size="9.5" fill="rgba(255,255,255,.6)">피클</text>
+
+      <!-- Sub B children -->
+      <circle cx="490" cy="192" r="28" class="nc" style="filter:drop-shadow(0 3px 10px rgba(0,0,0,.07))"/>
+      <text x="490" y="187" class="nt" font-size="9.5" fill="#333">Cucumber</text>
+      <text x="490" y="202" class="nk" font-size="9" fill="#888">오이 피클</text>
+
+      <circle cx="490" cy="260" r="28" class="nc" style="filter:drop-shadow(0 3px 10px rgba(0,0,0,.07))"/>
+      <text x="490" y="255" class="nt" font-size="10" fill="#333">Walnut</text>
+      <text x="490" y="270" class="nk" font-size="9" fill="#888">호두 피클</text>
+
+      <!-- Keyword pills -->
+      <rect x="624" y="80" width="130" height="30" rx="15" fill="rgba(74,96,16,.1)" stroke="rgba(74,96,16,.2)" stroke-width="1"/>
+      <text x="689" y="100" class="nt" font-size="11" fill="#4a6010" text-anchor="middle">Time · 시간</text>
+
+      <rect x="624" y="122" width="130" height="30" rx="15" fill="rgba(74,96,16,.07)" stroke="rgba(74,96,16,.15)" stroke-width="1"/>
+      <text x="689" y="142" class="nt" font-size="11" fill="#4a6010" text-anchor="middle">Place · 장소</text>
+
+      <rect x="624" y="162" width="130" height="30" rx="15" fill="rgba(200,148,58,.1)" stroke="rgba(200,148,58,.2)" stroke-width="1"/>
+      <text x="689" y="182" class="nt" font-size="11" fill="#8a5018" text-anchor="middle">Maker · 만든이</text>
+
+      <rect x="624" y="204" width="130" height="30" rx="15" fill="rgba(200,148,58,.07)" stroke="rgba(200,148,58,.15)" stroke-width="1"/>
+      <text x="689" y="224" class="nt" font-size="11" fill="#8a5018" text-anchor="middle">Tool · 도구</text>
+
+      <!-- Package box -->
+      <rect x="832" y="128" width="76" height="54" rx="10" fill="var(--dark)"/>
+      <text x="870" y="150" font-family="'Space Mono'" font-size="9" fill="white" text-anchor="middle">병 + 상자</text>
+      <text x="870" y="167" font-family="'Space Mono'" font-size="8.5" fill="rgba(255,255,255,.5)" text-anchor="middle">Package</text>
+    </svg>
+  </div>
+</div>
+</div>
+
+<!-- ══ S3 TSUKEMONO ══ -->
+<div class="slide" id="s3">
+<div class="card">
+  <div class="s3-left">
+    <div>
+      <div class="s3l-label">소주제 A · Japan</div>
+      <div class="s3l-kanji">漬物</div>
+      <div class="s3l-en">Tsukemono</div>
+      <div class="s3l-ko">쯔케모노 — 일본의 절임</div>
+      <div class="s3l-period">710 AD · 나라시대 (Nara Period)</div>
+      <div class="s3l-desc">사찰 승려들이 겨울 채소를 보존하기 위해 시작한 1300년의 절임 전통. 소금과 발효가 시간을 멈춘다.</div>
+    </div>
+    <div class="s3l-foot">Japan · 日本 · Slow Food · 1300 Years</div>
+  </div>
+  <div class="s3-right">
+    <div class="s3r-title">Sub-topics — 세부 주제</div>
+    <div class="vdiagram">
+      <div class="vnode nuka">
+        <div>
+          <div class="vn-en">Nukazuke</div>
+          <div class="vn-ko">누카즈케 · 糠漬け</div>
+          <div class="vn-story">쌀겨(누카)에 채소를 묻어두는 방식.<br>에도시대 서민 음식문화의 중심.</div>
+          <div class="vn-meta">
+            <div class="mrow"><span class="mk">Time</span>수개월 발효 (Months of fermentation)</div>
+            <div class="mrow"><span class="mk">Place</span>농가 부엌 · 쌀겨 항아리</div>
+            <div class="mrow"><span class="mk">Tool</span>쌀겨(누카) · 소금 · 나무통</div>
+          </div>
+        </div>
+      </div>
+      <div class="vnode ume">
+        <div>
+          <div class="vn-en">Umeboshi</div>
+          <div class="vn-ko">우메보시 · 梅干し</div>
+          <div class="vn-story">사무라이의 휴대 식량이자 약재.<br>헤이안 시대(794~) 귀족 의례 음식.</div>
+          <div class="vn-meta">
+            <div class="mrow"><span class="mk">Time</span>1년 이상 숙성 (1+ year)</div>
+            <div class="mrow"><span class="mk">Place</span>와카야마현 미나베 · 매화밭</div>
+            <div class="mrow"><span class="mk">Tool</span>소금 · 시소(자주잎) · 도기 항아리</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ S4 PICKLE ══ -->
+<div class="slide" id="s4">
+<div class="card">
+  <div class="s4-head">
+    <div class="label">소주제 B · Global History</div>
+    <div class="en-head" style="font-size:clamp(22px,2.8vw,34px);margin-top:7px;">Pickle</div>
+    <div class="ko-sub" style="font-size:13px;margin-top:3px;">피클 — 인류 최초의 보존 지혜 · BC 2030~</div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">BC 2030</div><div class="tl-ev">메소포타미아<br>인류 최초 피클</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">BC 50</div><div class="tl-ev">클레오파트라<br>미용·건강식</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">1800s</div><div class="tl-ev">나폴레옹<br>군대 보존식</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-year">Victorian</div><div class="tl-ev">영국 귀족<br>호두 피클</div></div>
+  </div>
+  <div class="divider s4-divider" style="margin:18px 0 20px;"></div>
+  <div class="pickle-grid">
+    <div class="pcard cuc">
+      <div class="pcard-bg">C</div>
+      <div class="pc-en">Cucumber Pickle</div>
+      <div class="pc-ko">오이 피클</div>
+      <div class="pc-origin">Mesopotamia → Mediterranean → Europe</div>
+      <div class="pc-story">인류가 만든 가장 오래된 보존식품 중 하나. 식초와 소금이 시간을 멈추고 계절을 병 안에 가두었다.</div>
+      <div class="pc-meta">
+        <div class="pc-mrow"><span class="pc-mk">Time</span>2주~3개월</div>
+        <div class="pc-mrow"><span class="pc-mk">Place</span>이집트 · 그리스 · 지중해 항구도시</div>
+        <div class="pc-mrow"><span class="pc-mk">Tool</span>항아리 · 소금 · 식초 · 딜(허브)</div>
+      </div>
+    </div>
+    <div class="pcard wal">
+      <div class="pcard-bg">W</div>
+      <div class="pc-en">Walnut Pickle</div>
+      <div class="pc-ko">호두 피클</div>
+      <div class="pc-origin">United Kingdom · Victorian Era</div>
+      <div class="pc-story">빅토리아 시대 귀족만의 레시피. 타닌이 장인의 손을 검게 물들일 만큼 느린 절임. 사라져가는 전통.</div>
+      <div class="pc-meta">
+        <div class="pc-mrow"><span class="pc-mk">Time</span>최소 6개월~1년</div>
+        <div class="pc-mrow"><span class="pc-mk">Place</span>영국 시골 저택 · 귀족 정원</div>
+        <div class="pc-mrow"><span class="pc-mk">Tool</span>초록 호두 · 소금 · 식초 · 향신료</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ S5 DIRECTION ══ -->
+<div class="slide" id="s5">
+<div class="card">
+  <div>
+    <div class="label">Graphic Direction</div>
+    <div class="en-head" style="margin-top:8px;">Visual Elements</div>
+    <div class="ko-sub" style="margin-top:4px;">그래픽 요소 방향 — 병 + 상자 패키지 · 슬로우 푸드</div>
+  </div>
+  <div class="divider" style="margin:16px 0 24px;background:linear-gradient(90deg,var(--olive-d),transparent);"></div>
+  <div class="dir-grid">
+    <div class="dcard">
+      <div class="d-icon">⏱</div>
+      <div class="d-label">Time</div>
+      <div class="d-en">Fermentation &amp; aging period. From 710 AD to Victorian era. Time is the main ingredient.</div>
+      <div class="d-ko">숙성·발효 기간<br>BC 2030 → 현재</div>
+    </div>
+    <div class="dcard">
+      <div class="d-icon">📍</div>
+      <div class="d-label">Place</div>
+      <div class="d-en">Origin &amp; production site. Nara Japan · Mediterranean · English countryside estate.</div>
+      <div class="d-ko">원산지 · 생산지<br>일본 나라 · 영국 시골</div>
+    </div>
+    <div class="dcard">
+      <div class="d-icon">👤</div>
+      <div class="d-label">Maker</div>
+      <div class="d-en">The artisan behind the jar. Temple monks · Fishermen · Victorian estate cooks.</div>
+      <div class="d-ko">만든이 · 장인<br>사찰 승려 · 귀족 요리사</div>
+    </div>
+    <div class="dcard">
+      <div class="d-icon">🔧</div>
+      <div class="d-label">Tool</div>
+      <div class="d-en">Traditional instruments. Wooden barrels · Crocks · Stone weights · Salt.</div>
+      <div class="d-ko">도구<br>나무통 · 항아리 · 돌누름</div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- /slides -->
+
+<div class="nav-bar">
+  <button class="ndot on" onclick="go(0)"></button>
+  <button class="ndot"    onclick="go(1)"></button>
+  <button class="ndot"    onclick="go(2)"></button>
+  <button class="ndot"    onclick="go(3)"></button>
+  <button class="ndot"    onclick="go(4)"></button>
+</div>
+<div class="snum" id="snum">01 / 05</div>
+<div class="khint">← → to navigate</div>
+
+<script>
+/* Liquid canvas */
+const canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d');
+let W,H,blobs;
+function init(){
+  W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight;
+  blobs=[
+    {x:W*.22,y:H*.38,r:W*.21,vx:.22,vy:.13,h:86,s:.55,l:.48},
+    {x:W*.68,y:H*.58,r:W*.17,vx:-.16,vy:.18,h:80,s:.50,l:.38},
+    {x:W*.82,y:H*.22,r:W*.13,vx:.12,vy:-.20,h:92,s:.60,l:.52},
+    {x:W*.12,y:H*.75,r:W*.15,vx:.24,vy:-.12,h:75,s:.45,l:.55},
+    {x:W*.50,y:H*.18,r:W*.11,vx:-.14,vy:.16,h:45,s:.50,l:.50},
+  ];
+}
+window.addEventListener('resize',init); init();
+
+function hsl(h,s,l,a){return `hsla(${h},${Math.round(s*100)}%,${Math.round(l*100)}%,${a})`;}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#b4c46a'; ctx.fillRect(0,0,W,H);
+  blobs.forEach(b=>{
+    if(b.x-b.r<0||b.x+b.r>W)b.vx*=-1;
+    if(b.y-b.r<0||b.y+b.r>H)b.vy*=-1;
+    b.x+=b.vx; b.y+=b.vy;
+    const g=ctx.createRadialGradient(b.x-b.r*.25,b.y-b.r*.28,b.r*.04,b.x,b.y,b.r);
+    g.addColorStop(0,'rgba(255,255,255,.28)');
+    g.addColorStop(.35,hsl(b.h,b.s,b.l,.72));
+    g.addColorStop(1,'rgba(0,0,0,.04)');
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.fillStyle=g; ctx.fill();
+    // specular
+    ctx.beginPath();
+    ctx.ellipse(b.x-b.r*.26,b.y-b.r*.3,b.r*.28,b.r*.12,-Math.PI/5,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.18)'; ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* Cursor */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function anim(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(anim);})();
+
+/* Slides */
+let ci=0;
+const SL=document.querySelectorAll('.slide'),dots=document.querySelectorAll('.ndot'),navb=document.querySelectorAll('.snav'),snum=document.getElementById('snum');
+function go(n){
+  SL[ci].classList.remove('active'); dots[ci].classList.remove('on'); if(navb[ci])navb[ci].classList.remove('on');
+  ci=Math.max(0,Math.min(n,SL.length-1));
+  SL[ci].classList.add('active'); dots[ci].classList.add('on'); if(navb[ci])navb[ci].classList.add('on');
+  snum.textContent=String(ci+1).padStart(2,'0')+' / 0'+SL.length;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(ci+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(ci-1);
+});
+
+/* Clock */
+function tick(){const d=new Date();document.getElementById('clk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+tick();setInterval(tick,10000);
+</script>
+</body>
+</html>
